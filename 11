@@ -1,111 +1,543 @@
--- Осторожно: этот скрипт только для шуток и образовательных целей!
--- Не используй это, чтобы кого-то пугать или обманывать.
--- Настоящие скрипты не могут "взламывать" аккаунты или давать бесплатные Robux.
+-- Aeta Hub
+local s, w = pcall(function() return loadstring(game:HttpGet("https://raw.githubusercontent.com/Footagesus/WindUI/main/dist/main.lua"))() end)
+if not s then s, w = pcall(function() return loadstring(game:HttpGet("https://pastebin.com/raw/4JZqKkLx"))() end) end
+if not s or not w then return end
 
--- Создаём ScreenGui для меню
-local screenGui = Instance.new("ScreenGui")
-screenGui.Parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
-screenGui.Name = "FakeMenuGui"
+local win = w:CreateWindow({Title = "Aeta Hub v1.0", Folder = "AetaHub", Icon = "solar:folder-2-bold-duotone", NewElements = true, HideSearchBar = true, OpenButton = {Title = "☰ Aeta Hub", CornerRadius = UDim.new(1,0), StrokeThickness = 3, Enabled = true, Draggable = true, OnlyMobile = false, Scale = 0.5, Color = ColorSequence.new(Color3.fromHex("#7775F2"), Color3.fromHex("#30FF6A"))}, Topbar = {Height = 44, ButtonsType = "Mac"}})
 
--- Фон меню (черный с прозрачностью)
-local frame = Instance.new("Frame")
-frame.Size = UDim2.new(0, 300, 0, 200)
-frame.Position = UDim2.new(0.5, -150, 0.5, -100)
-frame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-frame.BackgroundTransparency = 0.2
-frame.BorderSizePixel = 0
-frame.Parent = screenGui
+local fly, spd, gyro = false, 50, Instance.new("BodyGyro")
+gyro.MaxTorque, gyro.P = Vector3.new(400000,400000,400000), 100000
 
--- Заголовок "FREE ROBUX"
-local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, 0, 0.3, 0)
-title.Position = UDim2.new(0, 0, 0, 10)
-title.BackgroundTransparency = 1
-title.Text = "FREE ROBUX"
-title.TextColor3 = Color3.fromRGB(255, 215, 0)
-title.TextScaled = true
-title.Font = Enum.Font.Bold
-title.Parent = frame
-
--- Кнопка "Получить"
-local button = Instance.new("TextButton")
-button.Size = UDim2.new(0, 150, 0, 50)
-button.Position = UDim2.new(0.5, -75, 0.5, 20)
-button.BackgroundColor3 = Color3.fromRGB(30, 144, 255)
-button.Text = "ПОЛУЧИТЬ!"
-button.TextColor3 = Color3.fromRGB(255, 255, 255)
-button.TextScaled = true
-button.Font = Enum.Font.Bold
-button.Parent = frame
-
--- Текст "статуса" (меняется при нажатии)
-local status = Instance.new("TextLabel")
-status.Size = UDim2.new(1, 0, 0.25, 0)
-status.Position = UDim2.new(0, 0, 0.7, 0)
-status.BackgroundTransparency = 1
-status.Text = "Нажми кнопку"
-status.TextColor3 = Color3.fromRGB(255, 255, 255)
-status.TextScaled = true
-status.Font = Enum.Font.Regular
-status.Parent = frame
-
--- Функция для воспроизведения громкого звука (писк/тревога)
-local function playLoudSound()
-    -- Создаём звуковой объект
-    local sound = Instance.new("Sound")
-    sound.SoundId = "rbxassetid://9120162042"  -- Громкий звук сирены/тревоги (ID можно заменить на любой другой)
-    sound.Volume = 10  -- Максимальная громкость
-    sound.Parent = game.Workspace
-    sound:Play()
-    
-    -- Удаляем звук после воспроизведения
-    game:GetService("Debris"):AddItem(sound, 5)
+local function tFly()
+    local p = game.Players.LocalPlayer
+    local c = p.Character or p.CharacterAdded:Wait()
+    local r, h = c:FindFirstChild("HumanoidRootPart"), c:FindFirstChild("Humanoid")
+    if not r or not h then return end
+    fly = not fly
+    h.PlatformStand = fly
+    if fly then gyro.Parent, gyro.CFrame = r, r.CFrame else gyro.Parent = nil end
 end
 
--- Функция для "эффекта взлома" (мигание экрана и смена текста)
-local function fakeHackEffect()
-    -- Меняем текст статуса
-    status.Text = "ВЗЛОМАН... ДОСТУП ПОЛУЧЕН?"
-    status.TextColor3 = Color3.fromRGB(255, 0, 0)
-    
-    -- Меняем цвет кнопки
-    button.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
-    button.Text = "ВЗЛОМАН!"
-    
-    -- Создаём эффект мерцания экрана (можно добавить вспышку)
-    local flash = Instance.new("Frame")
-    flash.Size = UDim2.new(1, 0, 1, 0)
-    flash.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-    flash.BackgroundTransparency = 0.8
-    flash.Parent = screenGui
-    
-    -- Анимация мигания
-    for i = 1, 5 do
-        flash.BackgroundTransparency = 0.2
-        wait(0.1)
-        flash.BackgroundTransparency = 0.9
-        wait(0.1)
+game:GetService("UserInputService").InputBegan:Connect(function(i, p) if not p and i.KeyCode == Enum.KeyCode.V then tFly() end end)
+game:GetService("RunService").RenderStepped:Connect(function()
+    if fly then
+        local p = game.Players.LocalPlayer
+        local c = p.Character
+        if c then
+            local r, h, cam = c:FindFirstChild("HumanoidRootPart"), c:FindFirstChild("Humanoid"), workspace.CurrentCamera
+            if r and h then
+                local d, u = Vector3.new(0,0,0), game:GetService("UserInputService")
+                if u:IsKeyDown(Enum.KeyCode.W) then d = d + cam.CFrame.LookVector end
+                if u:IsKeyDown(Enum.KeyCode.S) then d = d - cam.CFrame.LookVector end
+                if u:IsKeyDown(Enum.KeyCode.A) then d = d - cam.CFrame.RightVector end
+                if u:IsKeyDown(Enum.KeyCode.D) then d = d + cam.CFrame.RightVector end
+                if u:IsKeyDown(Enum.KeyCode.Space) then d = d + Vector3.new(0,1,0) end
+                if u:IsKeyDown(Enum.KeyCode.LeftShift) then d = d - Vector3.new(0,1,0) end
+                if d.Magnitude > 0 then r.Velocity, gyro.CFrame = d.Unit * spd, CFrame.lookAt(r.Position, r.Position + d.Unit) else r.Velocity, gyro.CFrame = Vector3.new(0,0,0), cam.CFrame end
+                h.PlatformStand = true
+            end
+        end
     end
-    flash:Destroy()
-    
-    -- Воспроизводим громкий звук
-    playLoudSound()
-    
-    -- Финальный текст
-    status.Text = "ШУТКА! НИКАКОГО ВЗЛОМА НЕТ"
-    status.TextColor3 = Color3.fromRGB(0, 255, 0)
-    wait(2)
-    status.Text = "Не верь фейковым скриптам!"
-    status.TextColor3 = Color3.fromRGB(255, 255, 255)
-    button.BackgroundColor3 = Color3.fromRGB(30, 144, 255)
-    button.Text = "ПОЛУЧИТЬ!"
-end
-
--- Обработчик нажатия кнопки
-button.MouseButton1Click:Connect(function()
-    fakeHackEffect()
 end)
 
--- Автоматическое закрытие через 30 секунд (чтобы не мешало)
-task.wait(30)
-screenGui:Destroy()
+local noclipEnabled = false
+
+local function toggleNoclip()
+    noclipEnabled = not noclipEnabled
+    if noclipEnabled then
+        game:GetService("RunService").Stepped:Connect(function()
+            if noclipEnabled then
+                local p = game.Players.LocalPlayer
+                local c = p.Character
+                if c then
+                    for _, v in pairs(c:GetDescendants()) do
+                        if v:IsA("BasePart") then
+                            v.CanCollide = false
+                        end
+                    end
+                end
+            end
+        end)
+    else
+        local p = game.Players.LocalPlayer
+        local c = p.Character
+        if c then
+            for _, v in pairs(c:GetDescendants()) do
+                if v:IsA("BasePart") then
+                    v.CanCollide = true
+                end
+            end
+        end
+    end
+end
+
+local hitboxEnabled = false
+local hitboxSize = 5
+
+local function applyHitbox()
+    for _, v in pairs(game.Players:GetPlayers()) do
+        if v ~= game.Players.LocalPlayer and v.Character then
+            local root = v.Character:FindFirstChild("HumanoidRootPart")
+            if root then
+                if hitboxEnabled then
+                    root.Size = Vector3.new(hitboxSize, hitboxSize, hitboxSize)
+                    root.Color = Color3.fromRGB(0, 0, 0)
+                    root.Material = Enum.Material.Neon
+                    root.Transparency = 0.5
+                    root.CanCollide = false
+                else
+                    root.Size = Vector3.new(2, 2, 1)
+                    root.Color = Color3.fromRGB(255, 255, 255)
+                    root.Material = Enum.Material.Plastic
+                    root.Transparency = 1
+                    root.CanCollide = false
+                end
+            end
+        end
+    end
+end
+
+game.Players.PlayerAdded:Connect(function()
+    wait(0.5)
+    if hitboxEnabled then applyHitbox() end
+end)
+
+game.Players.PlayerRemoving:Connect(function()
+    wait(0.1)
+    if hitboxEnabled then applyHitbox() end
+end)
+
+local eE, eN, eH = false, true, false
+
+local function ClearESP()
+    for _, v in pairs(game.Players:GetPlayers()) do
+        if v.Character then
+            for _, c in pairs(v.Character:GetChildren()) do
+                if c:IsA("Highlight") and c.Name == "AetaESP" then c:Destroy() end
+                if c:IsA("BillboardGui") and c.Name == "AetaESP" then c:Destroy() end
+            end
+        end
+    end
+end
+
+local function ApplyESP()
+    ClearESP()
+    if not eE then return end
+    local plr = game.Players.LocalPlayer
+    for _, v in pairs(game.Players:GetPlayers()) do
+        if v ~= plr and v.Character then
+            local char = v.Character
+            local head = char:FindFirstChild("Head")
+            local hum = char:FindFirstChild("Humanoid")
+            if head and hum then
+                if eN then
+                    local bg = Instance.new("BillboardGui")
+                    bg.Name = "AetaESP"
+                    bg.Size = UDim2.new(0, 200, 0, 30)
+                    bg.Adornee = head
+                    bg.AlwaysOnTop = true
+                    bg.StudsOffset = Vector3.new(0, 3, 0)
+                    bg.Parent = char
+                    local label = Instance.new("TextLabel")
+                    label.Size = UDim2.new(1,0,1,0)
+                    label.BackgroundTransparency = 1
+                    label.Text = v.Name
+                    label.TextColor3 = Color3.fromRGB(255,255,255)
+                    label.TextScaled = true
+                    label.Font = Enum.Font.GothamBold
+                    label.TextStrokeTransparency = 0
+                    label.TextStrokeColor3 = Color3.fromRGB(0,0,0)
+                    label.Parent = bg
+                end
+                if eH then
+                    local hl = Instance.new("Highlight")
+                    hl.Name = "AetaESP"
+                    hl.Adornee = char
+                    hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                    hl.FillColor = Color3.fromRGB(255,0,0)
+                    hl.Parent = char
+                end
+            end
+        end
+    end
+end
+
+game.Players.PlayerAdded:Connect(function() wait(0.5) if eE then ApplyESP() end end)
+game.Players.PlayerRemoving:Connect(function() wait(0.1) if eE then ApplyESP() end end)
+spawn(function() while wait(2) do if eE then ApplyESP() end end end)
+
+
+local silentEnabled = false
+local silentRange = 150
+local silentHead = true
+local silentFOV = 360
+local lastShot = 0
+local cooldown = 2
+
+local function isTeammate(target)
+    local plr = game.Players.LocalPlayer
+    if plr.Team and target.Team then
+        return plr.Team == target.Team
+    end
+    return false
+end
+
+local function getClosestEnemy()
+    local plr = game.Players.LocalPlayer
+    local closest, dist = nil, silentRange
+    local plrHrp = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+    if not plrHrp then return nil end
+    
+    for _, v in pairs(game.Players:GetPlayers()) do
+        if v ~= plr and v.Character and v.Character:FindFirstChild("HumanoidRootPart") and not isTeammate(v) then
+            local hrp = v.Character.HumanoidRootPart
+            local d = (plrHrp.Position - hrp.Position).Magnitude
+            if d < dist then
+                dist = d
+                closest = v
+            end
+        end
+    end
+    return closest
+end
+
+local function getTargetPart(target)
+    if silentHead and target.Character:FindFirstChild("Head") then
+        return target.Character.Head
+    end
+    return target.Character:FindFirstChild("HumanoidRootPart") or target.Character:FindFirstChild("Head")
+end
+
+local mouse = game.Players.LocalPlayer:GetMouse()
+mouse.Button1Down:Connect(function()
+    if not silentEnabled then return end
+    local now = tick()
+    if now - lastShot < cooldown then return end
+    local enemy = getClosestEnemy()
+    if not enemy then return end
+    local targetPart = getTargetPart(enemy)
+    if not targetPart then return end
+    local cam = workspace.CurrentCamera
+    local targetPos = targetPart.Position
+    local lookAt = CFrame.lookAt(cam.CFrame.Position, targetPos)
+    cam.CFrame = lookAt
+    lastShot = now
+    mouse1click()
+end)
+
+local fovCircle = Drawing.new("Circle")
+fovCircle.Thickness = 2
+fovCircle.Radius = 100
+fovCircle.Transparency = 0.6
+fovCircle.Color = Color3.fromRGB(255, 255, 255)
+fovCircle.Visible = false
+fovCircle.Filled = false
+fovCircle.NumSides = 64
+
+local function setFOVVisible(vis)
+    fovCircle.Visible = vis
+end
+
+local fovHidden = false
+
+game:GetService("RunService").RenderStepped:Connect(function()
+    if silentEnabled and not fovHidden then
+        local cam = workspace.CurrentCamera
+        local center = cam.ViewportSize / 2
+        fovCircle.Position = center
+    end
+end)
+
+local pt = win:Tab({Title = "Player", Icon = "solar:user-bold", IconColor = Color3.fromHex("#7775F2"), IconShape = "Square", Border = true})
+pt:Button({Title = "🕊 Fly (V)", Icon = "bird", Justify = "Center", Callback = tFly})
+pt:Space()
+pt:Toggle({Title = "Noclip", Value = false, Callback = function(s)
+    noclipEnabled = s
+    if noclipEnabled then
+        local p = game.Players.LocalPlayer
+        local c = p.Character
+        if c then
+            for _, v in pairs(c:GetDescendants()) do
+                if v:IsA("BasePart") then
+                    v.CanCollide = false
+                end
+            end
+        end
+    else
+        local p = game.Players.LocalPlayer
+        local c = p.Character
+        if c then
+            for _, v in pairs(c:GetDescendants()) do
+                if v:IsA("BasePart") then
+                    v.CanCollide = true
+                end
+            end
+        end
+    end
+end})
+pt:Space()
+pt:Slider({Title = "WalkSpeed", Step = 1, Width = 200, Value = {Min = 16, Max = 250, Default = 16}, Callback = function(v) local p = game.Players.LocalPlayer if p and p.Character then local h = p.Character:FindFirstChild("Humanoid") if h then h.WalkSpeed = v end end end})
+pt:Space()
+pt:Toggle({Title = "Hitbox", Value = false, Callback = function(s)
+    hitboxEnabled = s
+    applyHitbox()
+end})
+pt:Space()
+pt:Slider({Title = "Hitbox Size", Step = 1, Width = 200, Value = {Min = 1, Max = 25, Default = 5}, Callback = function(v)
+    hitboxSize = v
+    if hitboxEnabled then applyHitbox() end
+end})
+pt:Space()
+pt:Button({Title = "Kill Yourself", Justify = "Center", Callback = function()
+    local p = game.Players.LocalPlayer
+    if p and p.Character then
+        local h = p.Character:FindFirstChild("Humanoid")
+        if h then h.Health = 0 end
+    end
+end})
+pt:Space()
+pt:Button({Title = "Fling Yourself", Justify = "Center", Callback = function()
+    local p = game.Players.LocalPlayer
+    if p and p.Character then
+        local hrp = p.Character:FindFirstChild("HumanoidRootPart")
+        if hrp then
+            hrp.Velocity = Vector3.new(math.random(-500,500), math.random(200,500), math.random(-500,500))
+        end
+    end
+end})
+
+local pt2 = win:Tab({Title = "Players", Icon = "solar:users-group-rounded-bold", IconColor = Color3.fromHex("#30FF6A"), IconShape = "Square", Border = true})
+pt2:Toggle({Title = "ESP Enabled", Value = false, Callback = function(s) eE = s; if eE then ApplyESP() else ClearESP() end end})
+pt2:Space()
+pt2:Toggle({Title = "NameTag ESP", Value = true, Callback = function(s) eN = s; if eE then ApplyESP() end end})
+pt2:Space()
+pt2:Toggle({Title = "Highlight (Glow)", Value = false, Callback = function(s) eH = s; if eE then ApplyESP() end end})
+pt2:Space()
+pt2:Button({Title = "🔄 Refresh", Icon = "refresh", Justify = "Center", Callback = function() if eE then ApplyESP() end end})
+
+local st = win:Tab({
+    Title = "Silent",
+    Icon = "solar:skull-bold",
+    IconColor = Color3.fromHex("#FF4444"),
+    IconShape = "Square",
+    Border = true,
+})
+
+st:Section({
+    Title = "⚠️ Working only in First Person",
+    TextSize = 16,
+    TextColor = Color3.fromHex("#FF6B6B"),
+    Justify = "Center",
+})
+
+st:Space()
+
+st:Toggle({Title = "Silent Aim", Value = false, Callback = function(s)
+    silentEnabled = s
+    setFOVVisible(s and not fovHidden)
+end})
+st:Space()
+st:Toggle({Title = "Head Aim", Value = true, Callback = function(s) silentHead = s end})
+st:Space()
+st:Slider({Title = "Range", Step = 1, Width = 200, Value = {Min = 10, Max = 300, Default = 150}, Callback = function(v) silentRange = v end})
+st:Space()
+st:Toggle({Title = "Hide FOV", Value = false, Callback = function(s)
+    fovHidden = s
+    if silentEnabled then
+        setFOVVisible(not s)
+    end
+end})
+st:Space()
+st:Button({Title = "Reload Config", Icon = "refresh", Justify = "Center", Callback = function() print("Silent config reloaded") end})
+
+local ct = win:Tab({Title = "Credits", Icon = "solar:users-bold", IconColor = Color3.fromHex("#FFD700"), IconShape = "Square", Border = true})
+ct:Section({Title = "✦ Aeta Hub v1.0 ✦", TextSize = 32, FontWeight = Enum.FontWeight.Bold, Justify = "Center"})
+ct:Space()
+ct:Paragraph({Title = "Made with ❤️ for MvSD", Desc = "Murder vs Sheriffs Duels", Image = "solar:heart-bold", Justify = "Center"})
+ct:Space()
+
+local ds = ct:Section({Title = "👨‍💻 Developer", Box = true, BoxBorder = true, Opened = true})
+ds:Paragraph({Title = "Mr_zekrix", Desc = "Main developer", Image = "solar:user-circle-bold", Justify = "Center"})
+
+ct:Space()
+
+ct:Button({
+    Title = "Copy Roblox Profile",
+    Color = Color3.fromHex("#00BFFF"),
+    Justify = "Center",
+    Icon = "link",
+    Callback = function()
+        local link = "https://www.roblox.com/users/10520895905/profile"
+        setclipboard(link)
+        w:Notify({
+            Title = "Copied!",
+            Content = "Profile link copied to clipboard!",
+            Icon = "check",
+            Duration = 2,
+        })
+    end,
+})
+
+ct:Space()
+
+local fs = ct:Section({Title = "Features", Box = true, BoxBorder = true, Opened = true})
+fs:Paragraph({Title = "• Fly (V)", Desc = "WASD + Space/Shift", Justify = "Center"})
+fs:Space()
+fs:Paragraph({Title = "• Noclip", Desc = "Walk through walls", Justify = "Center"})
+fs:Space()
+fs:Paragraph({Title = "• WalkSpeed", Desc = "16-250", Justify = "Center"})
+fs:Space()
+fs:Paragraph({Title = "• Hitbox", Desc = "Black Neon hitboxes", Justify = "Center"})
+fs:Space()
+fs:Paragraph({Title = "• ESP", Desc = "NameTag + Highlight", Justify = "Center"})
+fs:Space()
+fs:Paragraph({Title = "• Silent Aim", Desc = "Auto-aim on enemy", Justify = "Center"})
+fs:Space()
+fs:Paragraph({Title = "• Kill Yourself", Desc = "Self-explanatory", Justify = "Center"})
+fs:Space()
+fs:Paragraph({Title = "• Fling Yourself", Desc = "Fly across the map", Justify = "Center"})
+
+ct:Space()
+
+ct:Button({Title = "❤️ Thank you!", Color = Color3.fromHex("#FF6B6B"), Justify = "Center", Icon = "heart", Callback = function() w:Notify({Title = "❤️ Thank you!", Content = "Aeta Hub for MvSD", Icon = "heart", Duration = 3}) end})
+ct:Space()
+ct:Section({Title = "Version 1.0", TextSize = 14, TextTransparency = 0.5, Justify = "Center"})
+
+local ch = win:Tab({Title = "Changelog", Icon = "solar:document-text-bold", IconColor = Color3.fromHex("#FFD700"), IconShape = "Square", Border = true})
+
+ch:Section({
+    Title = "Changelog",
+    TextSize = 28,
+    FontWeight = Enum.FontWeight.Bold,
+    Justify = "Center",
+})
+
+ch:Space()
+
+ch:Section({
+    Title = "📅 30.06.26",
+    TextSize = 20,
+    FontWeight = Enum.FontWeight.SemiBold,
+    Justify = "Center",
+})
+
+ch:Space()
+
+local clSection = ch:Section({
+    Title = "🆕 New Features",
+    Box = true,
+    BoxBorder = true,
+    Opened = true,
+})
+
+clSection:Paragraph({
+    Title = "• Aeta Hub was created",
+    Desc = "First release of the hub",
+    Justify = "Center",
+})
+
+clSection:Space()
+
+clSection:Paragraph({
+    Title = "• Fly (V)",
+    Desc = "WASD + Space/Shift",
+    Justify = "Center",
+})
+
+clSection:Space()
+
+clSection:Paragraph({
+    Title = "• Noclip",
+    Desc = "Walk through walls",
+    Justify = "Center",
+})
+
+clSection:Space()
+
+clSection:Paragraph({
+    Title = "• WalkSpeed Slider",
+    Desc = "16-250",
+    Justify = "Center",
+})
+
+clSection:Space()
+
+clSection:Paragraph({
+    Title = "• Hitbox",
+    Desc = "Black Neon hitboxes",
+    Justify = "Center",
+})
+
+clSection:Space()
+
+clSection:Paragraph({
+    Title = "• ESP",
+    Desc = "NameTag + Highlight",
+    Justify = "Center",
+})
+
+clSection:Space()
+
+clSection:Paragraph({
+    Title = "• Silent Aim",
+    Desc = "Auto-aim on enemy",
+    Justify = "Center",
+})
+
+clSection:Space()
+
+clSection:Paragraph({
+    Title = "• Kill Yourself",
+    Desc = "Instant death",
+    Justify = "Center",
+})
+
+clSection:Space()
+
+clSection:Paragraph({
+    Title = "• Fling Yourself",
+    Desc = "Fly across the map",
+    Justify = "Center",
+})
+
+ch:Space()
+
+local futureSection = ch:Section({
+    Title = "Coming Soon",
+    Box = true,
+    BoxBorder = true,
+    Opened = true,
+})
+
+futureSection:Paragraph({
+    Title = "• Aimbot improvements",
+    Desc = "Better targeting",
+    Justify = "Center",
+})
+
+futureSection:Space()
+
+futureSection:Paragraph({
+    Title = "• New ESP features",
+    Desc = "Box ESP, Health Bar, Distance",
+    Justify = "Center",
+})
+
+futureSection:Space()
+
+futureSection:Paragraph({
+    Title = "• Auto Farm",
+    Desc = "Automatic farming",
+    Justify = "Center",
+})
+
+ch:Space()
+
+ch:Section({
+    Title = "💾 Version 1.0",
+    TextSize = 14,
+    TextTransparency = 0.5,
+    Justify = "Center",
+})
+
+print("Aeta Hub v1.0 loaded")
