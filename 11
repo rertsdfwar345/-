@@ -1,0 +1,111 @@
+-- Осторожно: этот скрипт только для шуток и образовательных целей!
+-- Не используй это, чтобы кого-то пугать или обманывать.
+-- Настоящие скрипты не могут "взламывать" аккаунты или давать бесплатные Robux.
+
+-- Создаём ScreenGui для меню
+local screenGui = Instance.new("ScreenGui")
+screenGui.Parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
+screenGui.Name = "FakeMenuGui"
+
+-- Фон меню (черный с прозрачностью)
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 300, 0, 200)
+frame.Position = UDim2.new(0.5, -150, 0.5, -100)
+frame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+frame.BackgroundTransparency = 0.2
+frame.BorderSizePixel = 0
+frame.Parent = screenGui
+
+-- Заголовок "FREE ROBUX"
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0.3, 0)
+title.Position = UDim2.new(0, 0, 0, 10)
+title.BackgroundTransparency = 1
+title.Text = "FREE ROBUX"
+title.TextColor3 = Color3.fromRGB(255, 215, 0)
+title.TextScaled = true
+title.Font = Enum.Font.Bold
+title.Parent = frame
+
+-- Кнопка "Получить"
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(0, 150, 0, 50)
+button.Position = UDim2.new(0.5, -75, 0.5, 20)
+button.BackgroundColor3 = Color3.fromRGB(30, 144, 255)
+button.Text = "ПОЛУЧИТЬ!"
+button.TextColor3 = Color3.fromRGB(255, 255, 255)
+button.TextScaled = true
+button.Font = Enum.Font.Bold
+button.Parent = frame
+
+-- Текст "статуса" (меняется при нажатии)
+local status = Instance.new("TextLabel")
+status.Size = UDim2.new(1, 0, 0.25, 0)
+status.Position = UDim2.new(0, 0, 0.7, 0)
+status.BackgroundTransparency = 1
+status.Text = "Нажми кнопку"
+status.TextColor3 = Color3.fromRGB(255, 255, 255)
+status.TextScaled = true
+status.Font = Enum.Font.Regular
+status.Parent = frame
+
+-- Функция для воспроизведения громкого звука (писк/тревога)
+local function playLoudSound()
+    -- Создаём звуковой объект
+    local sound = Instance.new("Sound")
+    sound.SoundId = "rbxassetid://9120162042"  -- Громкий звук сирены/тревоги (ID можно заменить на любой другой)
+    sound.Volume = 10  -- Максимальная громкость
+    sound.Parent = game.Workspace
+    sound:Play()
+    
+    -- Удаляем звук после воспроизведения
+    game:GetService("Debris"):AddItem(sound, 5)
+end
+
+-- Функция для "эффекта взлома" (мигание экрана и смена текста)
+local function fakeHackEffect()
+    -- Меняем текст статуса
+    status.Text = "ВЗЛОМАН... ДОСТУП ПОЛУЧЕН?"
+    status.TextColor3 = Color3.fromRGB(255, 0, 0)
+    
+    -- Меняем цвет кнопки
+    button.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+    button.Text = "ВЗЛОМАН!"
+    
+    -- Создаём эффект мерцания экрана (можно добавить вспышку)
+    local flash = Instance.new("Frame")
+    flash.Size = UDim2.new(1, 0, 1, 0)
+    flash.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    flash.BackgroundTransparency = 0.8
+    flash.Parent = screenGui
+    
+    -- Анимация мигания
+    for i = 1, 5 do
+        flash.BackgroundTransparency = 0.2
+        wait(0.1)
+        flash.BackgroundTransparency = 0.9
+        wait(0.1)
+    end
+    flash:Destroy()
+    
+    -- Воспроизводим громкий звук
+    playLoudSound()
+    
+    -- Финальный текст
+    status.Text = "ШУТКА! НИКАКОГО ВЗЛОМА НЕТ"
+    status.TextColor3 = Color3.fromRGB(0, 255, 0)
+    wait(2)
+    status.Text = "Не верь фейковым скриптам!"
+    status.TextColor3 = Color3.fromRGB(255, 255, 255)
+    button.BackgroundColor3 = Color3.fromRGB(30, 144, 255)
+    button.Text = "ПОЛУЧИТЬ!"
+end
+
+-- Обработчик нажатия кнопки
+button.MouseButton1Click:Connect(function()
+    fakeHackEffect()
+end)
+
+-- Автоматическое закрытие через 30 секунд (чтобы не мешало)
+task.wait(30)
+screenGui:Destroy()
